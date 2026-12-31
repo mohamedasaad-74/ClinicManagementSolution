@@ -1,6 +1,7 @@
 ﻿using ClinicManagement.DTOs.Clincs;
-
+using ClinicManagement.Exceptions;
 using ClinicManagement.Services.Interfaces;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
 
@@ -47,9 +48,11 @@ namespace ClinicManagement.Controllers
         
         public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken ct)
         {
-            var clinic = await _clinicService.CreateAsync(dto, ct);
-         
-            return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
+              var clinic = await _clinicService.CreateAsync(dto, ct);
+
+                return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
+
+
         }
 
         [HttpPut("{id:int}")]
@@ -60,7 +63,12 @@ namespace ClinicManagement.Controllers
         
         public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
         {
-            return await _clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+           
+                return await _clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
+
+          
+
+
         }
 
         [HttpPatch("{id:int}/status")]

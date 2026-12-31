@@ -1,0 +1,18 @@
+﻿using Microsoft.AspNetCore.Diagnostics;
+
+namespace ClinicManagement.Exceptions
+{
+    public class GlobalExceptionHandler : IExceptionHandler
+    {
+      
+        public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+        {
+            var result = exception is AppException appEx
+                ? Results.Problem(statusCode: appEx.StatusCode, detail: appEx.Message, instance: httpContext.Request.Path)
+                : Results.Problem(statusCode: StatusCodes.Status500InternalServerError, detail: "An unexpected error happened", instance: httpContext.Request.Path);
+
+            await result.ExecuteAsync(httpContext);
+            return true;
+        }
+    }
+}

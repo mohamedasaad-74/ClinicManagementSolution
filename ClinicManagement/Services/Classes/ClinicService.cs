@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using ClinicManagement.DTOs.Clincs;
 using ClinicManagement.Entities;
+using ClinicManagement.Exceptions;
 
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Interfaces;
@@ -31,6 +32,8 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<ClinicDto> CreateAsync(CreateClinicDto dto, CancellationToken ct = default)
         {
+            if (await _clinicRepository.AnyAsync(c => c.Name == dto.Name, ct))
+                throw new ConflictException($"Can not create clinic with duplicated name : {dto.Name}");
             //Check for name duplication [NEXT SESSION]
             var clinic = _mapper.Map<Clinic>(dto);
             await _clinicRepository.AddAsync(clinic, ct);
@@ -47,8 +50,11 @@ namespace ClinicManagement.Services.Classes
         }
 
 
+
         public async Task<bool> UpdateAsync(int id, UpdateClinicDto dto, CancellationToken ct = default)
         {
+            if (await _clinicRepository.AnyAsync(c => c.Name == dto.Name, ct))
+                throw new ConflictException($"Can not create clinic with duplicated name : {dto.Name}");
             var clinic = await _clinicRepository.GetByIdAsync(id, ct);
             if (clinic is null) return false;
 
