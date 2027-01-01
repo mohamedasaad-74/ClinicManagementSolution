@@ -11,7 +11,7 @@ namespace ClinicManagement.Controllers
     [ApiController]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
 
-    public class DoctorsController : ControllerBase
+    public class DoctorsController : ApiBaseController
     {
         private readonly IDoctorService _doctorService;
 
@@ -52,6 +52,8 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        //
+        [ProducesResponseType(StatusCodes.Status409Conflict, Type = typeof(ProblemDetails))]
         public async Task<IActionResult> Update(int id,UpdateDoctorDto dto,CancellationToken ct)
         {
           return  await _doctorService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();

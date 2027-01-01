@@ -10,7 +10,7 @@ namespace ClinicManagement.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public class ClinicsController : ControllerBase
+    public class ClinicsController : ApiBaseController
     {
         private readonly IClinicService _clinicService;
 

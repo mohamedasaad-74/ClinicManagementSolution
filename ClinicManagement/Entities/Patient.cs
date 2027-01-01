@@ -10,5 +10,7 @@ namespace ClinicManagement.Entities
         public string? Email { get; set; }
         public DateOnly DateOfBirth { get; set; }
         public Gender Gender { get; set; }
+
+        public ICollection<Appointment> Appointments { get; set; } = [];
     }
 }

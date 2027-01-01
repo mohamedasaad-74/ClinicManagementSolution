@@ -1,4 +1,5 @@
 ﻿using ClinicManagement.Entities.Enums;
+using Microsoft.OpenApi.MicrosoftExtensions;
 
 namespace ClinicManagement.DTOs.Patients
 {

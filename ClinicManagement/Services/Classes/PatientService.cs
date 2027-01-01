@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
+using ClinicManagement.DTOs.Appointments;
 using ClinicManagement.DTOs.Patients;
 using ClinicManagement.Entities;
 using ClinicManagement.Exceptions;
+using ClinicManagement.Repositories.Classes;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Interfaces;
 
@@ -10,11 +12,13 @@ namespace ClinicManagement.Services.Classes
     public class PatientService : IPatientService
     {
         private readonly IGenericRepository<Patient> _patientRepository;
+        private readonly IAppointmentRepository _appointmentRepository;
         private readonly IMapper _mapper;
 
-        public PatientService(IGenericRepository<Patient> patientRepository, IMapper mapper)
+        public PatientService( IGenericRepository<Patient> patientRepository, IAppointmentRepository appointmentRepository, IMapper mapper)
         {
             _patientRepository = patientRepository;
+           _appointmentRepository = appointmentRepository;
             _mapper = mapper;
         }
         public async Task<PatientDto> CreateAsync(CreatePatientDto dto, CancellationToken ct = default)
@@ -45,6 +49,11 @@ namespace ClinicManagement.Services.Classes
             if (patient is null)
                 return false;
 
+
+            if (await _appointmentRepository.AnyAsync(a => a.PatientId == id, ct))
+                throw new ConflictException($"Can not delete patient with id : {id} because they have appointments");
+
+
             await _patientRepository.DeleteAsync(patient, ct);
             return true;
         }
@@ -64,6 +73,13 @@ namespace ClinicManagement.Services.Classes
             return _mapper.Map<PatientDto>(patient);
         }
 
+        public async Task<IEnumerable<AppointmentDto>?> GetAppointmentsAsync(int patientId, CancellationToken ct = default)
+        {
+            if (!await _patientRepository.AnyAsync(p => p.Id == patientId, ct))
+                return null;
 
+            var appointments = await _appointmentRepository.GetByPatientAsync(patientId, ct);
+            return _mapper.Map<IEnumerable<AppointmentDto>>(appointments);
+        }
     }
 }
